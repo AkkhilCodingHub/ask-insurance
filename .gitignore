@@ -36,7 +36,23 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # Local environment secrets
+.env
 .env*.local
+!.env.example
+!.env.*.example
+!.env.prod.example
+
+# Signing keys, keystores, and service account credentials
+*-firebase-adminsdk-*.json
+*.key
+*.p12
+*.pem
+*.cer
+*.der
+*.jks
+*.certSigningRequest
+!mobile/android/app/debug.keystore
+mobile/android/keystore.properties
 
 # Preview APK duplicates (tracked release is in release-bundle/app-release.apk)
 ASK-Insurance-*-Preview.apk

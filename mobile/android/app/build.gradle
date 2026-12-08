@@ -81,6 +81,12 @@ def enableMinifyInReleaseBuilds = (findProperty('android.enableMinifyInReleaseBu
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -105,10 +111,10 @@ android {
             keyPassword 'android'
         }
         release {
-            storeFile file('upload-keystore.jks')
-            storePassword 'AskInsurance@2026'
-            keyAlias 'upload'
-            keyPassword 'AskInsurance@2026'
+            storeFile file(keystoreProperties['storeFile'] ?: System.getenv('ASK_UPLOAD_STORE_FILE') ?: 'upload-keystore.jks')
+            storePassword keystoreProperties['storePassword'] ?: System.getenv('ASK_UPLOAD_STORE_PASSWORD') ?: ''
+            keyAlias keystoreProperties['keyAlias'] ?: System.getenv('ASK_UPLOAD_KEY_ALIAS') ?: 'upload'
+            keyPassword keystoreProperties['keyPassword'] ?: System.getenv('ASK_UPLOAD_KEY_PASSWORD') ?: ''
         }
     }
     buildTypes {
