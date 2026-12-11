@@ -13,6 +13,7 @@
     "dev:admin": "npm run dev --workspace=admin",
     "dev:api": "npm run dev --workspace=api",
     "dev:mobile": "cd mobile && npx expo start --clear",
+    "dev:mobile:web": "cd mobile && npx expo start --web --clear",
     "dev": "npm run dev:web",
     "dev:all": "concurrently --kill-others \"npm run dev:web\" \"npm run dev:admin\" \"npm run dev:api\"",
     "kill:dev": "pkill -f 'tsx watch' && pkill -f 'next dev' && pkill -f 'next-server'",

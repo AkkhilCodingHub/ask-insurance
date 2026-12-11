@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator,
-  RefreshControl, Alert, Linking, Animated, Modal, TextInput, ScrollView,
+  RefreshControl, Alert, Linking, Animated, Modal, TextInput, ScrollView, Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -68,7 +68,7 @@ export default function RenewalsScreen() {
 
   // Trigger a local push notification for urgent (<=7 days) pending renewals
   useEffect(() => {
-    if (!renewals.length) return;
+    if (Platform.OS === 'web' || !renewals.length) return;
     const urgent = renewals.filter(r => {
       const days = daysLeft(r.policy.endDate);
       return days >= 0 && days <= 7 && r.status === 'pending';

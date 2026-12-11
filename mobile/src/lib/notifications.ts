@@ -6,7 +6,7 @@ let notificationsInitialized = false;
  * Initialize Expo system notifications & Android notification channels
  */
 export async function initSystemNotifications() {
-  if (notificationsInitialized) return;
+  if (Platform.OS === 'web' || notificationsInitialized) return;
   try {
     const Notifications = await import('expo-notifications');
 
@@ -75,6 +75,7 @@ export async function sendSystemNotification({
   data?: Record<string, any>;
   channelId?: string;
 }) {
+  if (Platform.OS === 'web') return;
   try {
     await initSystemNotifications();
     const Notifications = await import('expo-notifications');
@@ -100,7 +101,7 @@ let alertsSentThisSession = false;
  * Dispatch policy & renewal notifications into the phone's notification shade
  */
 export async function dispatchSystemPolicyAlerts() {
-  if (alertsSentThisSession) return;
+  if (Platform.OS === 'web' || alertsSentThisSession) return;
   alertsSentThisSession = true;
 
   try {

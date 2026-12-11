@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 
@@ -19,24 +20,47 @@ const TOKEN_KEY         = 'auth_token';
 const REFRESH_TOKEN_KEY = 'auth_refresh_token';
 const PREFS_KEY         = 'user_prefs';
 
+async function storageGet(key: string): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    try { return typeof window !== 'undefined' ? window.localStorage.getItem(key) : null; } catch { return null; }
+  }
+  try { return await SecureStore.getItemAsync(key); } catch { return null; }
+}
+
+async function storageSet(key: string, value: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    try { if (typeof window !== 'undefined') window.localStorage.setItem(key, value); } catch {}
+    return;
+  }
+  await SecureStore.setItemAsync(key, value);
+}
+
+async function storageDelete(key: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    try { if (typeof window !== 'undefined') window.localStorage.removeItem(key); } catch {}
+    return;
+  }
+  await SecureStore.deleteItemAsync(key);
+}
+
 export async function getToken(): Promise<string | null> {
-  try { return await SecureStore.getItemAsync(TOKEN_KEY); } catch { return null; }
+  return storageGet(TOKEN_KEY);
 }
 export async function setToken(token: string): Promise<void> {
-  await SecureStore.setItemAsync(TOKEN_KEY, token);
+  await storageSet(TOKEN_KEY, token);
 }
 export async function clearToken(): Promise<void> {
-  await SecureStore.deleteItemAsync(TOKEN_KEY);
+  await storageDelete(TOKEN_KEY);
 }
 
 export async function getRefreshToken(): Promise<string | null> {
-  try { return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY); } catch { return null; }
+  return storageGet(REFRESH_TOKEN_KEY);
 }
 export async function setRefreshToken(token: string): Promise<void> {
-  await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token);
+  await storageSet(REFRESH_TOKEN_KEY, token);
 }
 export async function clearRefreshToken(): Promise<void> {
-  await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+  await storageDelete(REFRESH_TOKEN_KEY);
 }
 
 /** Clears both tokens — use on logout or session expiry */
@@ -66,7 +90,7 @@ export const DEFAULT_PREFS: UserPrefs = {
 
 export async function getPrefs(): Promise<UserPrefs> {
   try {
-    const raw = await SecureStore.getItemAsync(PREFS_KEY);
+    const raw = await storageGet(PREFS_KEY);
     if (!raw) return { ...DEFAULT_PREFS };
     return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
   } catch {
@@ -77,7 +101,7 @@ export async function getPrefs(): Promise<UserPrefs> {
 export async function setPrefs(update: Partial<UserPrefs>): Promise<void> {
   const current = await getPrefs();
   const next = { ...current, ...update };
-  await SecureStore.setItemAsync(PREFS_KEY, JSON.stringify(next));
+  await storageSet(PREFS_KEY, JSON.stringify(next));
 }
 
 // ── Session-expired callback (set by auth context to avoid circular import) ───
@@ -446,18 +470,25 @@ export const authApi = {
       { timeoutMs: 30000 }
     ),
 
-  verifyOTP: (phone: string, otp: string) =>
+  verifyOTP: (
+    phone: string,
+    otp: string,
+    registrationData?: { name?: string; email?: string; dateOfBirth?: string; gender?: string }
+  ) =>
     post<{ success: boolean; token: string; refreshToken: string; user: ApiUser; isNewUser: boolean }>(
       '/api/auth/verify-otp',
-      { phone, otp },
+      { phone, otp, ...registrationData },
       false,
       { timeoutMs: 30000 }
     ),
 
-  verifyFirebase: (idToken: string) =>
+  verifyFirebase: (
+    idToken: string,
+    registrationData?: { name?: string; email?: string; dateOfBirth?: string; gender?: string }
+  ) =>
     post<{ success: boolean; token: string; refreshToken: string; user: ApiUser; isNewUser: boolean }>(
       '/api/auth/verify-firebase',
-      { idToken },
+      { idToken, ...registrationData },
       false,
       { timeoutMs: 30000 }
     ),

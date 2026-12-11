@@ -209,6 +209,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   // ── Register foreground notification handler + listener ─────────────────────
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     let receivedSub: { remove: () => void } | null = null;
     let responseSub: { remove: () => void } | null = null;
 

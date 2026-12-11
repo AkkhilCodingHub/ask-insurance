@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  agentRules: false,
   transpilePackages: ['@ask/shared'],
   async rewrites() {
     const defaultAdminUrl = 'http://admin.askinsurancebrokers.in';
