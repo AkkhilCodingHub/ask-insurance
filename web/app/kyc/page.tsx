@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { api } from "@/lib/api";
+import { api, getAuthToken } from "@/lib/api";
 import {
   ShieldCheck,
   CheckCircle2,
@@ -37,26 +38,36 @@ interface DocSummaryItem {
 }
 
 export default function KycPage() {
+  const router = useRouter();
   const [docsSummary, setDocsSummary] = useState<DocSummaryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDigiLockerLinked, setIsDigiLockerLinked] = useState(false);
   const [dlLoading, setDlLoading] = useState(false);
 
   const loadDocuments = useCallback(async () => {
+    const defaultSlots: DocSummaryItem[] = [
+      { id: "aadhaar", title: "Aadhaar Card", subtitle: "12-Digit Unique Identification", isFetched: false, source: null, docNumber: null, fileUrl: null, formatHint: "12 digits (e.g. 2345 6789 0123)" },
+      { id: "pan", title: "PAN Card", subtitle: "Permanent Account Number", isFetched: false, source: null, docNumber: null, fileUrl: null, formatHint: "10 alphanumeric (e.g. ABCDE1234F)" },
+      { id: "rc", title: "Vehicle Registration (RC)", subtitle: "Vehicle Registration Certificate", isFetched: false, source: null, docNumber: null, fileUrl: null, formatHint: "e.g. DL01AB1234 or MH12DE1432" },
+      { id: "driving_license", title: "Driving License", subtitle: "State Transport Department License", isFetched: false, source: null, docNumber: null, fileUrl: null, formatHint: "e.g. DL1420110012345" },
+    ];
+    if (!getAuthToken()) {
+      setDocsSummary(defaultSlots);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const res = await api.kyc.getDocumentsSummary();
       if (res && Array.isArray(res.documents)) {
         setDocsSummary(res.documents);
         setIsDigiLockerLinked(Boolean(res.isDigiLockerLinked));
+      } else {
+        setDocsSummary(defaultSlots);
+        setIsDigiLockerLinked(Boolean(res?.digilockerLinked || res?.isDigiLockerLinked));
       }
     } catch {
-      setDocsSummary([
-        { id: "aadhaar", title: "Aadhaar Card", subtitle: "12-Digit Unique Identification", isFetched: false, source: null, docNumber: null, fileUrl: null, formatHint: "12 digits (e.g. 2345 6789 0123)" },
-        { id: "pan", title: "PAN Card", subtitle: "Permanent Account Number", isFetched: false, source: null, docNumber: null, fileUrl: null, formatHint: "10 alphanumeric (e.g. ABCDE1234F)" },
-        { id: "rc", title: "Vehicle Registration (RC)", subtitle: "Vehicle Registration Certificate", isFetched: false, source: null, docNumber: null, fileUrl: null, formatHint: "e.g. DL01AB1234 or MH12DE1432" },
-        { id: "driving_license", title: "Driving License", subtitle: "State Transport Department License", isFetched: false, source: null, docNumber: null, fileUrl: null, formatHint: "e.g. DL1420110012345" },
-      ]);
+      setDocsSummary(defaultSlots);
     } finally {
       setLoading(false);
     }
@@ -67,6 +78,10 @@ export default function KycPage() {
   }, [loadDocuments]);
 
   const handleDigiLockerConnect = async () => {
+    if (!getAuthToken()) {
+      router.push("/login");
+      return;
+    }
     setDlLoading(true);
     try {
       const res = await api.kyc.getDigiLockerDetails();

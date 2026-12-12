@@ -323,7 +323,6 @@ export default function LoginPage() {
               }}
             >
               {loading ? "Sending OTP…" : "Get OTP"}
-              {loading ? "Signing in…" : "Continue"}
             </button>
           </form>
 
@@ -357,9 +356,9 @@ export default function LoginPage() {
             }}
           >
             By continuing you agree to our{" "}
-            <span style={{ color: "var(--primary)", cursor: "pointer" }}>Terms of Service</span>{" "}
+            <Link href="/terms" style={{ color: "var(--primary)", textDecoration: "none", fontWeight: 600 }}>Terms of Service</Link>{" "}
             &amp;{" "}
-            <span style={{ color: "var(--primary)", cursor: "pointer" }}>Privacy Policy</span>
+            <Link href="/privacy" style={{ color: "var(--primary)", textDecoration: "none", fontWeight: 600 }}>Privacy Policy</Link>
           </p>
         </div>
       </div>

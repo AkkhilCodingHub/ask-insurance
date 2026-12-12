@@ -165,7 +165,7 @@ export default function MyPoliciesPage() {
               <div style={{ textAlign: "center", padding: "60px 20px", background: "white", borderRadius: 16, border: "1px solid var(--border)" }}>
                 <Shield size={48} style={{ color: "var(--text-muted)", margin: "0 auto 16px", opacity: 0.5 }} />
                 <h3 style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", marginBottom: 8 }}>No Policies Found</h3>
-                <p style={{ fontSize: 14, color: "var(--text-muted)", marginBottom: 20 }}>You do not have any {filter !== "all" ? filter : ""} insurance policies yet.</p>
+                <p style={{ fontSize: 14, color: "var(--text-muted)", marginBottom: 20 }}>You do not have any {filter !== "all" ? `${filter} ` : ""}insurance policies yet.</p>
                 <Link href="/quote" style={{ display: "inline-block", background: "var(--primary)", color: "white", padding: "10px 20px", borderRadius: 10, fontWeight: 600, textDecoration: "none" }}>
                   Get an Instant Quote
                 </Link>

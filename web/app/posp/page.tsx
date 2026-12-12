@@ -184,7 +184,7 @@ export default function PospLandingPage() {
               {[
                 { step: "01", title: "Fill Registration", desc: "Submit basic details, PAN, Aadhaar and 10th mark sheet." },
                 { step: "02", title: "Complete Modules", desc: "Watch 15-module interactive video training on insurance rules." },
-                { step: "03", title: "Pass Online Exam", desc: "Answer 15 multiple choice questions. Pass mark is 40%." },
+                { step: "03", title: "Pass Online Exam", desc: "Answer 10 multiple choice questions. Pass mark is 40%." },
                 { step: "04", title: "Get Certified", desc: "Download IRDAI Certificate & start selling policies immediately." },
               ].map((s, idx) => (
                 <div key={idx} style={{ background: "var(--bg)", padding: 22, borderRadius: 14, border: "1px solid var(--border)" }}>

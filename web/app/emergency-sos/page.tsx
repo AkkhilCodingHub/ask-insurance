@@ -250,7 +250,7 @@ export default function EmergencySosPage() {
                       boxShadow: "0 2px 10px rgba(220,38,38,0.25)",
                     }}
                   >
-                    Request {item.name.split(" ")[0]} Now →
+                    Request Assistance →
                   </button>
                 </div>
               );

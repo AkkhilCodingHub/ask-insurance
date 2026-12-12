@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 const insuranceTypes = ["Life", "Health", "Motor", "Travel"];
@@ -15,6 +16,7 @@ const coverOptions = [
 const trustBadges = ["Zero commission", "Instant policy", "24×7 support"];
 
 export function Hero() {
+  const router = useRouter();
   const [activeType, setActiveType] = useState("Life");
   const [age, setAge] = useState("");
   const [cover, setCover] = useState("");
@@ -248,13 +250,13 @@ export function Hero() {
                   letterSpacing: "0.05em",
                 }}
               >
-                YOUR AGE
+                {activeType === "Motor" ? "VEHICLE NO." : activeType === "Travel" ? "DESTINATION" : "YOUR AGE"}
               </label>
               <input
-                type="number"
+                type={activeType === "Motor" || activeType === "Travel" ? "text" : "number"}
                 value={age}
-                onChange={(e) => setAge(e.target.value)}
-                placeholder="e.g. 28"
+                onChange={(e) => setAge(activeType === "Motor" ? e.target.value.toUpperCase() : e.target.value)}
+                placeholder={activeType === "Motor" ? "e.g. DL01AB1234" : activeType === "Travel" ? "e.g. Europe / USA" : "e.g. 28"}
                 style={{
                   width: "100%",
                   padding: "10px 13px",
@@ -281,7 +283,7 @@ export function Hero() {
                   letterSpacing: "0.05em",
                 }}
               >
-                COVER AMOUNT
+                {activeType === "Motor" ? "VEHICLE TYPE" : activeType === "Travel" ? "TRIP DURATION" : "COVER AMOUNT"}
               </label>
               <select
                 value={cover}
@@ -302,7 +304,21 @@ export function Hero() {
                 onBlur={(e) => (e.target.style.borderColor = "var(--border)")}
               >
                 <option value="">Select</option>
-                {coverOptions.map((o) => (
+                {(activeType === "Motor"
+                  ? [
+                      { label: "Car", value: "motor" },
+                      { label: "Two Wheeler", value: "two_wheeler" },
+                      { label: "Commercial", value: "commercial" },
+                    ]
+                  : activeType === "Travel"
+                    ? [
+                        { label: "7 Days", value: "7d" },
+                        { label: "15 Days", value: "15d" },
+                        { label: "30 Days", value: "30d" },
+                        { label: "Annual Multi-Trip", value: "annual" },
+                      ]
+                    : coverOptions
+                ).map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>
@@ -364,6 +380,22 @@ export function Hero() {
 
           {/* CTA */}
           <button
+            type="button"
+            onClick={() => {
+              const typeMap: Record<string, string> = {
+                Life: "life",
+                Health: "health",
+                Motor: "motor",
+                Travel: "travel",
+              };
+              const params = new URLSearchParams({
+                type: typeMap[activeType] || "motor",
+                ...(age ? { age } : {}),
+                ...(cover ? { cover } : {}),
+                ...(phone ? { phone } : {}),
+              });
+              router.push(`/quote?${params.toString()}`);
+            }}
             className="glow-blue"
             style={{
               width: "100%",

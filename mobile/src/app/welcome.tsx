@@ -157,7 +157,9 @@ export default function WelcomeScreen() {
 
   const goNext = () => {
     if (activeIndex < SLIDES.length - 1) {
-      scrollRef.current?.scrollTo({ x: (activeIndex + 1) * W, animated: true });
+      const nextIndex = activeIndex + 1;
+      setActiveIndex(nextIndex);
+      scrollRef.current?.scrollTo({ x: nextIndex * W, animated: true });
     } else {
       finish();
     }

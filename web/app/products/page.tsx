@@ -1,12 +1,34 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowRight } from "lucide-react";
 import { PRODUCTS } from "@/lib/products";
 
 export default function ProductsPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: "80px 20px", textAlign: "center" }}>Loading products...</div>}>
+      <ProductsContent />
+    </Suspense>
+  );
+}
+
+function ProductsContent() {
+  const searchParams = useSearchParams();
+  const rawType = (searchParams.get("type") || "").toLowerCase();
+  const typeAlias: Record<string, string> = {
+    two_wheeler: "motor",
+    commercial: "motor",
+    term: "life",
+  };
+  const activeType = typeAlias[rawType] || rawType;
+  const displayedProducts = activeType
+    ? PRODUCTS.filter((p) => p.id.toLowerCase() === activeType)
+    : PRODUCTS;
+  const productsToRender = displayedProducts.length > 0 ? displayedProducts : PRODUCTS;
   return (
     <>
       <Navbar />
@@ -31,18 +53,28 @@ export default function ProductsPage() {
               Insurance products<br />for every need
             </h1>
             <p style={{ fontSize: 16, color: "rgba(255,255,255,0.75)", lineHeight: 1.6, maxWidth: 520, margin: "0 auto" }}>
-              Compare plans from India top insurers, get instant quotes, and buy in minutes. 100% online, zero paperwork.
+              Compare plans from India&apos;s top insurers, get instant quotes, and buy in minutes. 100% online, zero paperwork.
             </p>
           </div>
         </div>
 
         {/* Products grid */}
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "56px 24px 80px" }}>
+          {activeType && displayedProducts.length > 0 && (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, padding: "12px 16px", background: "#EFF6FF", borderRadius: 12, border: "1px solid #BFDBFE" }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: "#1D4ED8" }}>
+                Filtered by category: {displayedProducts[0].label}
+              </span>
+              <Link href="/products" style={{ fontSize: 13, fontWeight: 700, color: "var(--primary)", textDecoration: "none" }}>
+                Show All Categories →
+              </Link>
+            </div>
+          )}
           <div
             style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}
             className="products-grid"
           >
-            {PRODUCTS.map(({ id, label, icon: Icon, color, bg, tagline, desc, highlights, plans }) => (
+            {productsToRender.map(({ id, label, icon: Icon, color, bg, tagline, desc, highlights, plans }) => (
               <div
                 key={id}
                 style={{

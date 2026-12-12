@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Star, ArrowRight } from "lucide-react";
 
 const insurers = [
@@ -149,7 +150,8 @@ function InsurerCard({
         </div>
       </div>
 
-      <button
+      <Link
+        href={`/compare?q=${encodeURIComponent(ins.name)}`}
         style={{
           marginTop: 14,
           width: "100%",
@@ -166,12 +168,13 @@ function InsurerCard({
           alignItems: "center",
           justifyContent: "center",
           gap: 5,
+          textDecoration: "none",
           boxShadow: hovered ? `0 4px 14px ${ins.color}33` : "none",
         }}
       >
         View Plans
         <ArrowRight size={12} />
-      </button>
+      </Link>
     </div>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Search, ChevronDown, ChevronUp, Check, ArrowRight } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -93,7 +94,7 @@ function PlanCard({ plan }: { plan: Plan }) {
         </button>
 
         <Link
-          href="/login"
+          href={`/quote?type=${encodeURIComponent(plan.category.toLowerCase())}`}
           style={{
             display: "block",
             width: "100%",
@@ -118,8 +119,17 @@ function PlanCard({ plan }: { plan: Plan }) {
 }
 
 export default function ComparePage() {
+  return (
+    <Suspense fallback={<div style={{ padding: "80px 20px", textAlign: "center" }}>Loading plans...</div>}>
+      <CompareContent />
+    </Suspense>
+  );
+}
+
+function CompareContent() {
+  const searchParams = useSearchParams();
   const [activeCategory, setActiveCategory] = useState<Category>("All");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParams.get("q") || "");
 
   const filtered = PLANS.filter((p) => {
     const matchCat = activeCategory === "All" || p.category === activeCategory;
@@ -141,7 +151,7 @@ export default function ComparePage() {
               Browse {PLANS.length} plans from India's top insurers. Sign up for personalised quotes and instant policy issuance.
             </p>
             <Link
-              href="/register"
+              href="/quote"
               style={{
                 display: "inline-flex",
                 alignItems: "center",

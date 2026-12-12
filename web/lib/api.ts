@@ -3,9 +3,10 @@
  * Connects directly to the ASK Insurance Backend API on Render / Localhost
  */
 
-const API_BASE_URL =
+const rawBaseUrl =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
-  "https://ask-insurance.onrender.com/api";
+  "https://ask-insurance.onrender.com";
+const API_BASE_URL = rawBaseUrl.endsWith("/api") ? rawBaseUrl : `${rawBaseUrl}/api`;
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -304,7 +305,7 @@ export const api = {
       });
     },
     async getDocumentsSummary() {
-      return request("/kyc/documents-summary");
+      return request("/kyc/status");
     },
     async submitDocument(formData: FormData) {
       return request("/kyc/submit-document", {

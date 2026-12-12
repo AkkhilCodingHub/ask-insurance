@@ -212,7 +212,7 @@ export default function EmergencySosScreen() {
           </View>
           <TouchableOpacity
             style={s.surveyorBtn}
-            onPress={() => router.push('/claims' as any)}
+            onPress={() => router.push('/(tabs)/claims' as any)}
           >
             <Icon name="shield-outline" size={16} color={Colors.primary} />
             <Text style={s.surveyorBtnText}>Open Claim Filing</Text>

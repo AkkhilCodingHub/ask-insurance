@@ -367,7 +367,7 @@ function PolicyBazaarDocVerificationWidget({ colors, alert, refreshUser }: { col
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ fontSize: 18 }}>🔍</Text>
           <View>
-            <Text style={{ fontSize: 15, fontWeight: '900', color: colors.text }}>PolicyBazaar Document Verification</Text>
+            <Text style={{ fontSize: 15, fontWeight: '900', color: colors.text }}>ASK Document Verification</Text>
             <Text style={{ fontSize: 11, color: colors.textMuted }}>Backend OCR &amp; Instant Data Extraction Engine</Text>
           </View>
         </View>
@@ -422,7 +422,7 @@ function PolicyBazaarDocVerificationWidget({ colors, alert, refreshUser }: { col
           <View style={{ alignItems: 'center', gap: 8 }}>
             <ActivityIndicator size="large" color={Colors.primary} />
             <Text style={{ fontSize: 12, fontWeight: '700', color: Colors.primary }}>
-              Uploading &amp; Running PolicyBazaar Backend OCR Verification...
+              Uploading &amp; Running Backend OCR Verification...
             </Text>
           </View>
         ) : (

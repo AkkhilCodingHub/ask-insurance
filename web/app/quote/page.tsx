@@ -120,8 +120,8 @@ function QuoteContent() {
   const [step, setStep] = useState(1);
   const [insuranceType, setInsuranceType] = useState(prefilledType);
   const [regNumber, setRegNumber] = useState("");
-  const [vehicleData, setVehicleData] = useState<any>(null);
-  const [idv, setIdv] = useState(0);
+  const [vehicleData, setVehicleData] = useState<any>(CAR_CATALOG[0]);
+  const [idv, setIdv] = useState(CAR_CATALOG[0].idv);
   const ncb = 0;
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
   const [customerName, setCustomerName] = useState(user?.name || "");
@@ -357,7 +357,9 @@ function QuoteContent() {
                 : "Personal & Coverage Requirements"}
             </h2>
             <p style={{ fontSize: 14, color: "var(--text-muted)", marginBottom: 28 }}>
-              We fetch instant RTO records, previous policy details, and eligible No Claim Bonus (NCB).
+              {insuranceType === "motor" || insuranceType === "two_wheeler" || insuranceType === "commercial"
+                ? "We fetch instant RTO records, previous policy details, and eligible No Claim Bonus (NCB)."
+                : "Share your basic details so we can tailor coverage limits and insurer quotes for you."}
             </p>
 
             {(insuranceType === "motor" || insuranceType === "two_wheeler" || insuranceType === "commercial") ? (
@@ -429,6 +431,7 @@ function QuoteContent() {
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Enter your full name"
                     style={{ width: "100%", padding: "12px 16px", borderRadius: 8, border: "1px solid var(--border)" }}
                   />
                 </div>
@@ -438,6 +441,7 @@ function QuoteContent() {
                     type="text"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="10-digit mobile number"
                     style={{ width: "100%", padding: "12px 16px", borderRadius: 8, border: "1px solid var(--border)" }}
                   />
                 </div>
@@ -476,7 +480,9 @@ function QuoteContent() {
                   cursor: "pointer",
                 }}
               >
-                Customize Add-ons & IDV <ArrowRight size={16} />
+                {insuranceType === "motor" || insuranceType === "two_wheeler" || insuranceType === "commercial"
+                  ? "Customize Add-ons & IDV"
+                  : "Customize Cover & Add-ons"} <ArrowRight size={16} />
               </button>
             </div>
           </div>
@@ -487,7 +493,8 @@ function QuoteContent() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 28 }}>
             {/* Left: IDV & Addon Selection */}
             <div>
-              {/* IDV Slider Card */}
+              {/* IDV Slider Card (Motor) or Coverage Card (Non-Motor) */}
+              {insuranceType === "motor" || insuranceType === "two_wheeler" || insuranceType === "commercial" ? (
               <div style={{ background: "white", padding: 28, borderRadius: 16, border: "1px solid var(--border)", marginBottom: 24, boxShadow: "0 4px 16px rgba(0,0,0,0.02)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <div>
@@ -518,6 +525,44 @@ function QuoteContent() {
                   <span>Max: ₹{Math.round(vehicleData.idv * 1.2).toLocaleString("en-IN")}</span>
                 </div>
               </div>
+              ) : (
+              <div style={{ background: "white", padding: 28, borderRadius: 16, border: "1px solid var(--border)", marginBottom: 24, boxShadow: "0 4px 16px rgba(0,0,0,0.02)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                  <div>
+                    <h3 style={{ fontSize: 18, fontWeight: 800, color: "var(--text)", margin: 0 }}>
+                      Sum Insured / Coverage Amount
+                    </h3>
+                    <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "4px 0 0" }}>
+                      Select your preferred protection cover limit.
+                    </p>
+                  </div>
+                  <div style={{ fontSize: 22, fontWeight: 900, color: "var(--primary)" }}>
+                    ₹{idv.toLocaleString("en-IN")}
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+                  {[500000, 1000000, 2500000, 5000000, 10000000].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setIdv(amt)}
+                      style={{
+                        padding: "8px 14px",
+                        borderRadius: 10,
+                        border: idv === amt ? "1.5px solid var(--primary)" : "1px solid var(--border)",
+                        background: idv === amt ? "var(--primary-light)" : "white",
+                        color: idv === amt ? "var(--primary)" : "var(--text)",
+                        fontWeight: 700,
+                        fontSize: 13,
+                        cursor: "pointer",
+                      }}
+                    >
+                      ₹{amt >= 10000000 ? `${amt / 10000000} Cr` : `${amt / 100000} Lakh`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              )}
 
               {/* Addons Grid */}
               <div style={{ background: "white", padding: 28, borderRadius: 16, border: "1px solid var(--border)", boxShadow: "0 4px 16px rgba(0,0,0,0.02)" }}>
@@ -683,10 +728,14 @@ function QuoteContent() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
               <div>
                 <h2 style={{ fontSize: 22, fontWeight: 800, color: "var(--text)", margin: 0 }}>
-                  Compare Plans for {vehicleData.make} {vehicleData.model}
+                  {insuranceType === "motor" || insuranceType === "two_wheeler" || insuranceType === "commercial"
+                    ? `Compare Plans for ${vehicleData.make} ${vehicleData.model}`
+                    : `Compare ${INSURANCE_TYPES.find((t) => t.id === insuranceType)?.label || "Insurance"} Plans`}
                 </h2>
                 <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "4px 0 0" }}>
-                  IDV: ₹{idv.toLocaleString("en-IN")} • {selectedAddons.length} Add-ons Selected • NCB: {ncb}%
+                  {insuranceType === "motor" || insuranceType === "two_wheeler" || insuranceType === "commercial"
+                    ? `IDV: ₹${idv.toLocaleString("en-IN")} • ${selectedAddons.length} Add-ons Selected • NCB: ${ncb}%`
+                    : `Cover: ₹${idv.toLocaleString("en-IN")} • ${selectedAddons.length} Riders Selected`}
                 </p>
               </div>
 

@@ -1,4 +1,7 @@
-import { Mail, Phone, MapPin, Send } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
@@ -21,6 +24,25 @@ const details = [
 ];
 
 export default function ContactPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setError("Please fill in your name, email, and message.");
+      return;
+    }
+    setError("");
+    setSent(true);
+    setName("");
+    setEmail("");
+    setMessage("");
+  };
+
   return (
     <>
       <Navbar />
@@ -60,14 +82,20 @@ export default function ContactPage() {
           <div style={{ background: "#fff", borderRadius: 30, padding: "36px 32px", boxShadow: "0 18px 42px rgba(15, 23, 42, 0.08)" }}>
             <p style={{ fontSize: 13, fontWeight: 700, textTransform: "uppercase", color: "var(--primary)", marginBottom: 14 }}>Send a message</p>
             <h2 style={{ fontSize: 28, fontWeight: 900, marginBottom: 22 }}>We’ll respond within one business day.</h2>
-            <div style={{ display: "grid", gap: 18 }}>
-              <input type="text" placeholder="Your name" style={{ width: "100%", padding: "16px 18px", borderRadius: 16, border: "1px solid var(--border)", outline: "none", fontSize: 14 }} />
-              <input type="email" placeholder="Your email" style={{ width: "100%", padding: "16px 18px", borderRadius: 16, border: "1px solid var(--border)", outline: "none", fontSize: 14 }} />
-              <textarea placeholder="How can we help?" rows={6} style={{ width: "100%", padding: "16px 18px", borderRadius: 16, border: "1px solid var(--border)", outline: "none", fontSize: 14 }} />
-              <button style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, padding: "15px 24px", borderRadius: 14, background: "var(--primary)", color: "#fff", fontWeight: 700, border: "none", cursor: "pointer" }}>
+            <form onSubmit={handleSubmit} style={{ display: "grid", gap: 18 }}>
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" style={{ width: "100%", padding: "16px 18px", borderRadius: 16, border: "1px solid var(--border)", outline: "none", fontSize: 14 }} />
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" style={{ width: "100%", padding: "16px 18px", borderRadius: 16, border: "1px solid var(--border)", outline: "none", fontSize: 14 }} />
+              <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="How can we help?" rows={6} style={{ width: "100%", padding: "16px 18px", borderRadius: 16, border: "1px solid var(--border)", outline: "none", fontSize: 14 }} />
+              {error && <p style={{ color: "#DC2626", fontSize: 13, fontWeight: 600, margin: 0 }}>{error}</p>}
+              {sent && (
+                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", borderRadius: 12, background: "#ECFDF5", color: "#059669", fontSize: 13, fontWeight: 700 }}>
+                  <CheckCircle2 size={16} /> Thank you! Your message has been received. Our team will respond within one business day.
+                </div>
+              )}
+              <button type="submit" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, padding: "15px 24px", borderRadius: 14, background: "var(--primary)", color: "#fff", fontWeight: 700, border: "none", cursor: "pointer" }}>
                 Send message <Send size={16} />
               </button>
-            </div>
+            </form>
           </div>
         </section>
       </main>
